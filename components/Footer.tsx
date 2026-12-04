@@ -21,6 +21,7 @@ const COLUMNS = [
       ["The Inner Circle", "/inner-circle"],
       ["Open an account", "/account/join"],
       ["Sign in", "/account/sign-in"],
+      ["Questions", "/questions"],
       ["Contact", "/contact"],
     ],
   },

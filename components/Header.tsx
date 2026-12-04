@@ -21,6 +21,7 @@ const MENU = [
   { label: "The Inner Circle", href: "/inner-circle" },
   { label: "About", href: "/about" },
   { label: "Account", href: "/account" },
+  { label: "Questions", href: "/questions" },
   { label: "Contact", href: "/contact" },
   { label: "Home", href: "/" },
 ];
@@ -44,7 +45,7 @@ export function Header() {
 
   return (
     <>
-      <header className={home && !scrolled ? "site-header site-header--clear" : "site-header"}>
+      <header className={home && !scrolled ? "site-header site-header--top" : "site-header"}>
         <div className="site-header__bar">
           <nav className="nav nav--start" aria-label="Main">
             {NAV.map((n) => (
@@ -77,13 +78,18 @@ export function Header() {
               About
             </Link>
             {PRELAUNCH ? (
-              <Link
-                href="/account"
-                className="bag-btn"
-                aria-current={pathname.startsWith("/account") ? "page" : undefined}
-              >
-                Account
-              </Link>
+              <>
+                <Link
+                  href="/account"
+                  className="bag-btn"
+                  aria-current={pathname.startsWith("/account") ? "page" : undefined}
+                >
+                  Account
+                </Link>
+                <Link href="/inner-circle" className="nav-cta">
+                  Join the list
+                </Link>
+              </>
             ) : (
               <a
                 href="/cart"

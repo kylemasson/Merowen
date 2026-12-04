@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/refill-programme",
     "/inner-circle",
     "/contact",
+    "/questions",
     "/shipping",
     "/privacy",
     "/terms",
