@@ -64,10 +64,10 @@ export default function InnerCirclePage() {
             </h2>
             <p className="copy head-row__aside">Pick a posting and we will write about that one first.</p>
           </div>
-          <div className="hours">
+          <div className="hour-grid">
             {POSTINGS_BY_HOUR.map((p) => (
-              <div className="hour" key={p.handle}>
-                <div className="hour__head">
+              <div className="hour-card" key={p.handle}>
+                <div className="hour-card__head">
                   <span className="mono">
                     {p.num} · {p.name.toUpperCase()}
                   </span>

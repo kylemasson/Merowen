@@ -211,7 +211,8 @@ export const RANGE: RangeItem[] = [
     role: "Carry",
     format: "10 ml",
     price: 95,
-    image: media("merowen_range_travelspray_v10.jpg"),
+    // Photograph to come (merowen_range_travelspray_v10.jpg was never added); cards show a placeholder.
+    image: "",
     line: "Your posting, in a pocket.",
     desc: "A satin gunmetal case, the M engraved, holding a 10 ml glass spray refill. When it runs out, swap the refill and keep the case.",
     byPosting: true,

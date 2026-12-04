@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = p ?? r ?? c;
   if (!item) return { title: "Not found" };
   const description = p?.desc ?? r?.desc ?? c?.note;
-  return { title: item.name, description, openGraph: { images: [p?.image ?? r?.image ?? c?.image ?? ""] } };
+  return { title: item.name, description, openGraph: { images: [p?.image || r?.image || c?.image || "/media/merowen_brand_hero_v08.jpg"] } };
 }
 
 export default async function ProductPage({ params }: Props) {

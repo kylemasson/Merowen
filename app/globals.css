@@ -2452,7 +2452,7 @@ select.field__input option {
   border-top: 1px solid var(--brass);
 }
 
-.hours {
+.hour-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1px;
@@ -2460,7 +2460,7 @@ select.field__input option {
   border: 1px solid var(--hairline);
 }
 
-.hour {
+.hour-card {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2468,7 +2468,7 @@ select.field__input option {
   background: var(--obsidian);
 }
 
-.hour__head {
+.hour-card__head {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -3069,4 +3069,71 @@ a.chip:hover {
 .js-reveal [data-reveal].is-in {
   opacity: 1;
   transform: none;
+}
+
+/* ---------- soft corners, shared with kylemassxn.com and topsightgolf.com ----------
+   Set the three tokens to 0 to return to the square Merowen look. */
+
+:root {
+  --radius: clamp(14px, 1.4vw, 20px);
+  --radius-sm: 12px;
+  --pill: 999px;
+}
+
+.btn,
+.nav-cta,
+.chip,
+.tag--line,
+.ctl,
+.option,
+.line-form--boxed {
+  border-radius: var(--pill);
+}
+
+.hero__frame,
+.closer__frame,
+.tile,
+.frame,
+.trust,
+.hour-grid,
+.account-grid,
+.buy--soon,
+.card img,
+.field__input--area {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.tile__go,
+.media-ctl {
+  border-radius: 50%;
+}
+
+.vf i:nth-child(1) {
+  border-top-left-radius: 10px;
+}
+.vf i:nth-child(2) {
+  border-top-right-radius: 10px;
+}
+.vf i:nth-child(3) {
+  border-bottom-left-radius: 10px;
+}
+.vf i:nth-child(4) {
+  border-bottom-right-radius: 10px;
+}
+
+.dot {
+  border-radius: 50%;
+}
+
+.check input {
+  border-radius: 4px;
+}
+
+.check input::after {
+  border-radius: 2px;
+}
+
+.table-wrap {
+  border-radius: 0;
 }
