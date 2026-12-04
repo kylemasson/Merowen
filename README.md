@@ -1,10 +1,33 @@
-# Merowen storefront · v9
+# Merowen storefront · v10 (pre-launch, opening 2028)
 
 The Merowen site, built from the Graphite design handoffs (v4 layouts, v9 Park City + London rebrand in
 `design_handoff_merowen_v9/`). Next.js 16.3 on Cloudflare Workers (OpenNext), with the
 Shopify Storefront API for prices, cart and checkout.
 
-You can tell v9 is live by the footer (`SITE V9`) or the `merowen-site-version` meta tag.
+You can tell v10 is live by the footer (`OPENING 2028 · SITE V10`) or the `merowen-site-version` meta tag.
+
+## Pre-launch mode (v10)
+
+`PRELAUNCH = true` in `lib/site.ts`: nothing is sold. Product pages show sizes and planned prices with a
+"Join the list" sign-up instead of Add to bag, and the header shows Account instead of Bag. Set it to
+`false` at opening to bring the bag and Shopify checkout back (the bag code is unchanged).
+
+Members (Cloudflare-native, after the Topsight pattern):
+
+- **D1 database** bound as `DB` (`wrangler.jsonc`). No `database_id` is committed: the first
+  `wrangler deploy` creates a database named `merowen`. Tables are created on first use (`lib/db.ts`).
+- **The Inner Circle** list (`/inner-circle`, home, footer, every product page) stores email, chosen posting and source.
+- **Accounts** (`/account/join`, `/account/sign-in`, `/account`): email + password (PBKDF2-SHA256), sessions
+  in D1 behind an HttpOnly cookie; members change their posting, password and list choice, download their
+  data as JSON and close their account.
+- **Contact** (`/contact`) stores messages in D1.
+- **House view** `/account/house`: counts, latest sign-ups and messages, CSV exports, for emails in the
+  `ADMIN_EMAILS` secret (`npx wrangler secret put ADMIN_EMAILS`).
+- Policies: `/privacy`, `/terms`, `/cookies`, `/shipping`, `/accessibility`. Unknown legal details are
+  bracketed placeholders in `TBC` in `lib/site.ts`.
+
+Not yet: password-reset emails (needs an email service such as Resend; until then the sign-in page
+points to the contact form).
 
 ## Run it
 
@@ -36,8 +59,8 @@ Then prices, variants and checkout come from Shopify, matched by product handle:
 `merowen.film` metafield plays on its product page. `scripts/setup-shopify.mjs` creates the
 metafields and the Dossier discount (see the handoff README).
 
-`NEWSLETTER_WEBHOOK_URL` (secret) receives Inner Circle sign-ups as JSON. Without it the form says
-sign-ups are not open yet.
+Inner Circle sign-ups are stored in D1. Without the `DB` binding (plain `next dev`) the forms say
+sign-ups are not open yet rather than pretending to save.
 
 ## Layout
 
@@ -47,6 +70,13 @@ sign-ups are not open yet.
 - `public/media/`: the kit photography (v08 posting masters and boxes, v09 wearers band, v05 Range and Field Care).
 - `public/film-files/` (served with Range support by `app/films/[name]/route.ts`): the kit's v08e hero and v09 posting films re-encoded for the web (H.264, fast start) with macOS `avconvert -p Preset1920x1080`. They play muted on the home hero (desktop) and the four posting pages. Phones get the v08 still cropped onto the flacon until a mobile hero film exists. A `merowen.film` set in Shopify overrides a posting's film.
 - `app/globals.css`: every colour, type size and layout rule.
+
+## Domain and email
+
+`merowen.com` and `www.merowen.com` are Custom Domains of the Worker (`routes` in `wrangler.jsonc`);
+`www` redirects to the apex (`next.config.ts`). The zone is on Cloudflare DNS. Mail is Google Workspace:
+MX `smtp.google.com`, SPF `include:_spf.google.com`, DKIM `google._domainkey`. Add a DMARC record
+(`_dmarc` TXT) in Cloudflare DNS if it is missing.
 
 ## Deploy
 

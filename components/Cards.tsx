@@ -43,7 +43,11 @@ export function RangeCard({ item, tag }: { item: RangeItem; tag: "role" | "forma
   return (
     <Link href={`/products/${item.handle}`} className="card">
       <div className="frame frame--11">
-        <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+        {item.image ? (
+          <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+        ) : (
+          <div className="frame__empty">Photograph to come</div>
+        )}
         {item.preparing && <span className="badge">In preparation</span>}
       </div>
       <div className="card__body">
@@ -61,7 +65,12 @@ export function CareCard({ item, compact = false }: { item: CareItem; compact?: 
   return (
     <Link href={`/products/${item.handle}`} className="card card--care">
       <div className="frame frame--45">
-        <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+        {item.image ? (
+          <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+        ) : (
+          <div className="frame__empty">Photograph to come</div>
+        )}
+        {item.preparing && <span className="badge">In preparation</span>}
       </div>
       <div className="card__body">
         <div className="card__meta">

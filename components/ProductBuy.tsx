@@ -8,9 +8,15 @@ import { money } from "@/lib/catalog";
 import type { OfferOption } from "@/lib/offers";
 import { useBag } from "./BagContext";
 import { useNarrow } from "./useMotion";
+import { InnerCircleForm } from "./InnerCircleForm";
+import { OPENING, PRELAUNCH } from "@/lib/site";
 
 type Props = {
   name: string;
+  /** Product handle; used to tag Inner Circle sign-ups before opening. */
+  handle: string;
+  /** The posting a sign-up from this page should be filed under, if any. */
+  posting?: string;
   optionLabel: string | null;
   options: OfferOption[];
   preparing: boolean;
@@ -22,8 +28,49 @@ type Props = {
 
 const idle: FormState = { ok: false, message: null };
 
+export function ProductBuy(props: Props) {
+  return PRELAUNCH ? <PrelaunchBuy {...props} /> : <ShopBuy {...props} />;
+}
+
+// Before opening: sizes and planned prices to look at, and a sign-up in place of the Add button.
+function PrelaunchBuy({ handle, posting, optionLabel, options, preparing, note }: Props) {
+  const [selected, setSelected] = useState(0);
+  const option = options[selected] ?? options[0];
+  const price = option ? money(option.price, option.currency) : "";
+  return (
+    <div className="stack stack--32">
+      {optionLabel && options.length > 1 && (
+        <fieldset className="options">
+          <legend className="eyebrow">{optionLabel}</legend>
+          {options.map((o, i) => (
+            <label key={`${o.label}-${i}`} className="option">
+              <input type="radio" name="option" checked={i === selected} onChange={() => setSelected(i)} />
+              <span className="option__label">{o.label}</span>
+              <span className="option__sub">{o.sub ?? money(o.price, o.currency)}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <div className="buy buy--soon">
+        <div className="soon">
+          <span className="mono mono--pewter">OPENING {OPENING}</span>
+          {price && <span className="mono mono--ash">PLANNED PRICE {price}</span>}
+        </div>
+        <p className="small">
+          Not for sale yet. Leave your email and we will write when {preparing ? "it is ready" : "the house opens"}.
+        </p>
+        <InnerCircleForm label="Join the list" posting={posting} source={`product-${handle}`} />
+        {preparing && note && <p className="note">{note}</p>}
+        <Link href="/account/join" className="text-link">
+          Or open an account to hold your place
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 // Options, the Add button and, on phones, the sticky buy bar that appears once the buy block scrolls away.
-export function ProductBuy({ name, optionLabel, options, preparing, note, barSubs, more }: Props) {
+function ShopBuy({ name, optionLabel, options, preparing, note, barSubs, more }: Props) {
   const { setBagOpen, bagOpen, menuOpen, say } = useBag();
   const [selected, setSelected] = useState(0);
   const [state, action] = useActionState(addToBag, idle);
