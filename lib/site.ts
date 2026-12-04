@@ -1,5 +1,5 @@
 export const SITE_VERSION = "v10.1";
-export const siteUrl = () => process.env.SITE_URL?.trim() || "https://merowen.kyleamasson.workers.dev";
+export const siteUrl = () => process.env.SITE_URL?.trim() || "https://merowen.com";
 
 /** The house opens in 2028. Until then nothing is sold: products show "Join the list" and the bag is hidden. */
 export const OPENING = "2028";

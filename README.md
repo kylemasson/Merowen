@@ -71,6 +71,13 @@ sign-ups are not open yet rather than pretending to save.
 - `public/film-files/` (served with Range support by `app/films/[name]/route.ts`): the kit's v08e hero and v09 posting films re-encoded for the web (H.264, fast start) with macOS `avconvert -p Preset1920x1080`. They play muted on the home hero (desktop) and the four posting pages. Phones get the v08 still cropped onto the flacon until a mobile hero film exists. A `merowen.film` set in Shopify overrides a posting's film.
 - `app/globals.css`: every colour, type size and layout rule.
 
+## Domain and email
+
+`merowen.com` and `www.merowen.com` are Custom Domains of the Worker (`routes` in `wrangler.jsonc`);
+`www` redirects to the apex (`next.config.ts`). The zone is on Cloudflare DNS. Mail is Google Workspace:
+MX `smtp.google.com`, SPF `include:_spf.google.com`, DKIM `google._domainkey`. Add a DMARC record
+(`_dmarc` TXT) in Cloudflare DNS if it is missing.
+
 ## Deploy
 
 The Worker is named `merowen` (`wrangler.jsonc`). Deploy by hand with `npm run deploy`, or connect
