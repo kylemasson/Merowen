@@ -11,6 +11,7 @@ import { BagProvider } from "@/components/BagContext";
 import { BagDrawer } from "@/components/BagDrawer";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { Reveal } from "@/components/Reveal";
 import { getBag } from "@/lib/bag";
 import { DOSSIER, money } from "@/lib/catalog";
 import { getOffer } from "@/lib/offers";
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Header />
           <div id="main">{children}</div>
           <Footer version={SITE_VERSION} />
+          <Reveal />
           {!PRELAUNCH && (
             <BagDrawer
               dossierVariantId={dossierOption?.available ? dossierOption.variantId : null}

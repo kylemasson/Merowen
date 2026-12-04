@@ -2505,3 +2505,296 @@ select.field__input option {
   font-size: 15px;
   color: var(--bone);
 }
+
+/* ---------- v11 · shared UI with kylemassxn.com and topsightgolf.com ----------
+   Inset photo card for the hero with crop marks and a live chip, a frosted header, pill buttons,
+   soft corners on photos and panels, and content that rises in on scroll. Colours and type stay Graphite.
+   Set the three radius tokens to 0 to go back to square corners. */
+
+:root {
+  --radius: clamp(14px, 1.6vw, 22px);
+  --radius-sm: 12px;
+  --pill: 999px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --glass: rgba(11, 11, 12, 0.62);
+  --glass-line: rgba(237, 237, 235, 0.14);
+}
+
+/* header: frosted, always solid enough to read */
+.site-header,
+.site-header--clear {
+  background: var(--glass);
+  border-bottom: 1px solid var(--hairline);
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
+  backdrop-filter: saturate(140%) blur(18px);
+}
+
+.nav--end .bag-btn {
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: var(--pill);
+  background: var(--brass);
+  color: var(--obsidian);
+  transition: background 0.3s ease;
+}
+
+.nav--end .bag-btn:hover {
+  background: var(--brass-hi);
+  color: var(--obsidian);
+}
+
+.nav--end .bag-btn[aria-current="page"] {
+  background: var(--bone);
+}
+
+.nav--end .bag-btn .bag-btn__count {
+  color: var(--obsidian);
+}
+
+/* buttons and controls */
+.btn {
+  height: 48px;
+  padding: 0 26px;
+  border-radius: var(--pill);
+  letter-spacing: 0.2em;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--ease);
+}
+
+.btn:not([disabled]):active {
+  transform: scale(0.98);
+}
+
+.btn--ghost {
+  border-color: var(--glass-line);
+  background: rgba(237, 237, 235, 0.04);
+}
+
+.btn--ghost:hover {
+  border-color: var(--stone);
+  background: rgba(237, 237, 235, 0.08);
+}
+
+.btn--block {
+  height: 54px;
+}
+
+.ctl,
+.media-ctl {
+  border-radius: var(--pill);
+  border-color: var(--glass-line);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* hero: an inset photo card below the header */
+.hero {
+  margin: clamp(10px, 1.4vw, 20px) clamp(10px, 1.6vw, 24px) 0;
+  min-height: calc(100svh - var(--header-h) - clamp(10px, 1.4vw, 20px) * 2);
+  border-radius: var(--radius);
+  isolation: isolate;
+}
+
+.hero__inner {
+  min-height: calc(100svh - var(--header-h) - clamp(10px, 1.4vw, 20px) * 2);
+  padding-top: 96px;
+}
+
+.hero__corners span {
+  position: absolute;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border: 0 solid rgba(237, 237, 235, 0.55);
+  pointer-events: none;
+}
+
+.hero__corners span:nth-child(1) {
+  top: 18px;
+  left: 18px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.hero__corners span:nth-child(2) {
+  top: 18px;
+  right: 18px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.hero__corners span:nth-child(3) {
+  bottom: 18px;
+  left: 18px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.hero__corners span:nth-child(4) {
+  bottom: 18px;
+  right: 18px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.hero__chip {
+  position: absolute;
+  z-index: 2;
+  top: clamp(24px, 3vw, 36px);
+  right: clamp(48px, 4.4vw, 64px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stone);
+  animation: rise-in 1.2s ease 0.3s both;
+}
+
+.hero__chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow: 0 0 0 3px rgba(174, 180, 187, 0.18);
+}
+
+.hero__down {
+  position: absolute;
+  z-index: 2;
+  right: clamp(48px, 4.4vw, 64px);
+  bottom: clamp(32px, 7vh, 80px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--glass-line);
+  border-radius: 50%;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--bone);
+  transition:
+    border-color 0.3s ease,
+    transform 0.4s var(--ease);
+}
+
+.hero__down:hover {
+  color: var(--bone);
+  border-color: var(--stone);
+  transform: translateY(3px);
+}
+
+.hero__controls {
+  right: calc(clamp(48px, 4.4vw, 64px) + 60px);
+}
+
+#postings {
+  scroll-margin-top: var(--header-h);
+}
+
+@media (max-width: 759px) {
+  .nav--end .bag-btn {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+  .hero__chip {
+    right: auto;
+    left: 40px;
+    top: 28px;
+    height: 30px;
+    padding: 0 11px;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .hero__controls {
+    top: 28px;
+    right: 40px;
+  }
+  .hero__controls .ctl {
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+  .hero__down {
+    display: none;
+  }
+}
+
+/* soft corners on photos, panels and fields */
+.frame,
+.band,
+.panel-box,
+.hours,
+.hour-input {
+  border-radius: var(--radius);
+}
+
+.frame {
+  isolation: isolate;
+}
+
+.band {
+  margin: 0 clamp(10px, 1.6vw, 24px);
+}
+
+.field__input--area {
+  border-radius: var(--radius-sm);
+}
+
+.card .frame {
+  transition: transform 0.6s var(--ease);
+}
+
+.card:hover .frame {
+  transform: translateY(-4px);
+}
+
+/* rise in on scroll (classes are added by components/Reveal.tsx only when motion is allowed) */
+.rv {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+}
+
+.rv.rv--in {
+  opacity: 1;
+  transform: none;
+}
+
+.cards > .rv:nth-child(2) {
+  transition-delay: 70ms;
+}
+
+.cards > .rv:nth-child(3) {
+  transition-delay: 140ms;
+}
+
+.cards > .rv:nth-child(4) {
+  transition-delay: 210ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

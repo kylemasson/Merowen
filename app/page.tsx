@@ -27,13 +27,26 @@ export default function HomePage() {
           film={HERO_FILM}
           alt="Blackfriars on wet stone at night"
         />
+        <div className="hero__corners" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="hero__chip">
+          <span className="hero__chip-dot" aria-hidden="true" />
+          Park City · <ParkCityTime /> MT
+        </div>
+        <a href="#postings" className="hero__down" aria-label="Scroll to the postings">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </a>
         <div className="hero__inner">
           <div className="hero__copy">
             <div className="house-line">
               <span className="eyebrow eyebrow--stone">Park City, Utah · Opening {OPENING}</span>
-              <span className="mono mono--ash">
-                {HOUSE_COORDS} · <ParkCityTime /> MT
-              </span>
+              <span className="mono mono--ash">{HOUSE_COORDS}</span>
             </div>
             <h1 className="h1">
               Composed in the mountains. <em>Worn in the city.</em>
@@ -51,7 +64,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="postings-title">
+      <section className="section" id="postings" aria-labelledby="postings-title">
         <div className="wrap stack stack--lg">
           <div className="head-row">
             <div className="head-row__title">

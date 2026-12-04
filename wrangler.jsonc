@@ -11,7 +11,7 @@
   // creates a D1 database named "merowen" and binds it; the app creates its tables on first use.
   "d1_databases": [{ "binding": "DB", "database_name": "merowen" }],
   "vars": {
-    "MEROWEN_SITE_VERSION": "v10",
+    "MEROWEN_SITE_VERSION": "v11",
     "SHOPIFY_STORE_DOMAIN": "1qm0p7-qw.myshopify.com",
     "SHOPIFY_API_VERSION": "2026-07",
     "SHOPIFY_POSTINGS_COLLECTION": "postings",
