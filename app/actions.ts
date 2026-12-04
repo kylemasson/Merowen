@@ -73,27 +73,3 @@ export async function goToCheckout(): Promise<FormState> {
     at: Date.now(),
   };
 }
-
-export async function subscribe(_prev: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get("email") ?? "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { ok: false, message: "That email address does not look right.", at: Date.now() };
-  }
-  const hook = process.env.NEWSLETTER_WEBHOOK_URL?.trim();
-  if (!hook) {
-    // Nothing stores the address until NEWSLETTER_WEBHOOK_URL is set, so don't claim it was saved.
-    return { ok: false, message: "The Inner Circle opens soon. Sign-ups are not being taken yet.", at: Date.now() };
-  }
-  try {
-    const res = await fetch(hook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, source: "merowen-inner-circle" }),
-    });
-    if (!res.ok) throw new Error(`webhook ${res.status}`);
-  } catch (err) {
-    console.error("subscribe:", err);
-    return { ok: false, message: "That did not go through. Please try again.", at: Date.now() };
-  }
-  return { ok: true, message: "Noted. You are in the Inner Circle.", at: Date.now() };
-}

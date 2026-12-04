@@ -2,24 +2,36 @@ import Link from "next/link";
 import { FooterInnerCircle } from "./InnerCircleForm";
 import { ParkCityTime } from "./ParkCityTime";
 import { HOUSE_COORDS } from "@/lib/catalog";
+import { OPENING } from "@/lib/site";
 
 const COLUMNS = [
   {
-    title: "Shop",
+    title: "The House",
     links: [
       ["The Postings", "/range"],
       ["The Dossier", "/products/the-dossier"],
-      ["The Refill", "/products/the-refill"],
       ["Field Care", "/field-care"],
+      ["The Refill Programme", "/refill-programme"],
+      ["About", "/about"],
     ],
   },
   {
-    title: "House",
+    title: "Members",
     links: [
-      ["About", "/about"],
-      ["The Refill Programme", "/refill-programme"],
-      ["Shipping", "/about#packaging"],
-      ["Contact", "/about#contact"],
+      ["The Inner Circle", "/inner-circle"],
+      ["Open an account", "/account/join"],
+      ["Sign in", "/account/sign-in"],
+      ["Contact", "/contact"],
+    ],
+  },
+  {
+    title: "Policies",
+    links: [
+      ["Shipping and returns", "/shipping"],
+      ["Privacy", "/privacy"],
+      ["Terms", "/terms"],
+      ["Cookies", "/cookies"],
+      ["Accessibility", "/accessibility"],
     ],
   },
 ];
@@ -53,7 +65,9 @@ export function Footer({ version }: { version: string }) {
         </div>
         <div className="footer__legal">
           <span>© 2026 MEROWEN — PARK CITY, UTAH · 40.6461° N, 111.4980° W</span>
-          <span>CHECKOUT BY SHOPIFY · SITE {version.toUpperCase()}</span>
+          <span>
+            OPENING {OPENING} · SITE {version.toUpperCase()}
+          </span>
         </div>
       </div>
     </footer>

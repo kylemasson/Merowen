@@ -7,13 +7,17 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "merowen" }],
   "observability": { "enabled": true },
+  // Members, the Inner Circle list and contact messages. No database_id: on first deploy Wrangler
+  // creates a D1 database named "merowen" and binds it; the app creates its tables on first use.
+  "d1_databases": [{ "binding": "DB", "database_name": "merowen" }],
   "vars": {
-    "MEROWEN_SITE_VERSION": "v9",
+    "MEROWEN_SITE_VERSION": "v10",
     "SHOPIFY_STORE_DOMAIN": "1qm0p7-qw.myshopify.com",
     "SHOPIFY_API_VERSION": "2026-07",
     "SHOPIFY_POSTINGS_COLLECTION": "postings",
     "SITE_URL": "https://merowen.kyleamasson.workers.dev"
   }
-  // Secrets (npx wrangler secret put …): SHOPIFY_STOREFRONT_ACCESS_TOKEN, NEWSLETTER_WEBHOOK_URL
+  // Secrets (npx wrangler secret put …): SHOPIFY_STOREFRONT_ACCESS_TOKEN, ADMIN_EMAILS (comma-separated
+  // emails that may open /account/house to see sign-ups and messages).
   // With no SHOPIFY_STOREFRONT_ACCESS_TOKEN the site runs on demo content and a demo bag.
 }

@@ -86,6 +86,8 @@ export default async function ProductPage({ params }: Props) {
               <p className="lede">{p.desc}</p>
               <ProductBuy
                 name={p.name}
+                handle={p.handle}
+                posting={p.handle}
                 optionLabel={offer.optionLabel}
                 options={offer.options}
                 preparing={false}
@@ -161,6 +163,7 @@ export default async function ProductPage({ params }: Props) {
               <p className="lede">{r.desc}</p>
               <ProductBuy
                 name={r.name}
+                handle={r.handle}
                 optionLabel={offer.optionLabel}
                 options={offer.options}
                 preparing={Boolean(r.preparing)}
@@ -216,6 +219,8 @@ export default async function ProductPage({ params }: Props) {
             </p>
             <ProductBuy
               name={care.name}
+              handle={care.handle}
+              posting={care.scent}
               optionLabel={offer.optionLabel}
               options={offer.options}
               preparing={Boolean(care.preparing)}

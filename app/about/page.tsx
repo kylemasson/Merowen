@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { media } from "@/lib/catalog";
+import { OPENING } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -95,8 +97,11 @@ export default function AboutPage() {
             </div>
           ))}
           <div className="pillar">
-            <div className="eyebrow">Contact</div>
-            <div className="pillar__v">[Contact email TBC] · Park City, Utah</div>
+            <div className="eyebrow">Opening</div>
+            <div className="pillar__v">
+              {OPENING}. Until then: <Link href="/inner-circle">the Inner Circle</Link> for first word, or{" "}
+              <Link href="/contact">write to us</Link> in Park City.
+            </div>
           </div>
         </div>
       </section>

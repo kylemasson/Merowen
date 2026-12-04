@@ -14,12 +14,11 @@ import { Header } from "@/components/Header";
 import { getBag } from "@/lib/bag";
 import { DOSSIER, money } from "@/lib/catalog";
 import { getOffer } from "@/lib/offers";
-import { SITE_VERSION, siteUrl } from "@/lib/site";
+import { OPENING, PRELAUNCH, SITE_VERSION, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const description =
-  "Four Eaux de Parfum from Merowen, composed in Park City, Utah. Two mountains, two streets: one place, one hour, one material each.";
+const description = `Four Eaux de Parfum from Merowen, composed in Park City, Utah. Two mountains, two streets: one place, one hour, one material each. Opening ${OPENING}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -47,10 +46,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Header />
           <div id="main">{children}</div>
           <Footer version={SITE_VERSION} />
-          <BagDrawer
-            dossierVariantId={dossierOption?.available ? dossierOption.variantId : null}
-            dossierPrice={money(dossierOption?.price ?? DOSSIER.price)}
-          />
+          {!PRELAUNCH && (
+            <BagDrawer
+              dossierVariantId={dossierOption?.available ? dossierOption.variantId : null}
+              dossierPrice={money(dossierOption?.price ?? DOSSIER.price)}
+            />
+          )}
         </BagProvider>
       </body>
     </html>

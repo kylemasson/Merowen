@@ -433,7 +433,7 @@ export const BOX_COPY =
   "Rigid black FSC board, blind-debossed M, magnetic close, with a bone-printed band carrying the posting's coordinates and hour. No foil, no plastic insert.";
 
 export const SHIPPING_COPY =
-  "Complimentary shipping in the United States and United Kingdom. Unopened flacons may be returned within 30 days. Opened flacons may be returned within 14 days; we ask only that you tell us why.";
+  "Ships within the United States from opening in 2028. Unopened flacons may be returned within 30 days. Opened flacons may be returned within 14 days; we ask only that you tell us why. Full terms on the shipping and returns page.";
 
 export const INGREDIENTS_COPY =
   "The full INCI list is printed on the carton and on the product page once each batch is released.";

@@ -8,6 +8,7 @@ import { Seal } from "./Seal";
 import { useDialog } from "./useDialog";
 import { ParkCityTime } from "./ParkCityTime";
 import { HOUSE_COORDS } from "@/lib/catalog";
+import { OPENING, PRELAUNCH } from "@/lib/site";
 
 const NAV = [
   { label: "The Postings", href: "/range" },
@@ -15,7 +16,14 @@ const NAV = [
   { label: "Field Care", href: "/field-care" },
 ];
 
-const MENU = [...NAV, { label: "About", href: "/about" }, { label: "Home", href: "/" }];
+const MENU = [
+  ...NAV,
+  { label: "The Inner Circle", href: "/inner-circle" },
+  { label: "About", href: "/about" },
+  { label: "Account", href: "/account" },
+  { label: "Contact", href: "/contact" },
+  { label: "Home", href: "/" },
+];
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -68,18 +76,28 @@ export function Header() {
             <Link href="/about" className="nav__link nav__link--wide" aria-current={current("/about")}>
               About
             </Link>
-            <a
-              href="/cart"
-              className="bag-btn"
-              aria-haspopup="dialog"
-              onClick={(e) => {
-                e.preventDefault();
-                setBagOpen(true);
-              }}
-            >
-              Bag <span className="bag-btn__count">{pad2(bag.count)}</span>
-              <span className="sr-only"> items</span>
-            </a>
+            {PRELAUNCH ? (
+              <Link
+                href="/account"
+                className="bag-btn"
+                aria-current={pathname.startsWith("/account") ? "page" : undefined}
+              >
+                Account
+              </Link>
+            ) : (
+              <a
+                href="/cart"
+                className="bag-btn"
+                aria-haspopup="dialog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setBagOpen(true);
+                }}
+              >
+                Bag <span className="bag-btn__count">{pad2(bag.count)}</span>
+                <span className="sr-only"> items</span>
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -108,7 +126,7 @@ function Menu({ onClose }: { onClose: () => void }) {
       <div className="menu__foot">
         <div className="coord">
           <div className="coord__row">
-            <span>MEROWEN — PARK CITY</span>
+            <span>MEROWEN — OPENING {OPENING}</span>
             <span>
               {HOUSE_COORDS} — <ParkCityTime />
             </span>

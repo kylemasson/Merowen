@@ -6,6 +6,7 @@ import { ParkCityTime } from "@/components/ParkCityTime";
 import { YourHour } from "@/components/YourHour";
 import { InnerCircleForm } from "@/components/InnerCircleForm";
 import { HERO_FILM, HOUSE_COORDS, RANGE, careItem, media } from "@/lib/catalog";
+import { OPENING } from "@/lib/site";
 
 const PROOFS = [
   { k: "Natural-origin index", v: "Calculated to ISO 16128 and printed on every label." },
@@ -29,7 +30,7 @@ export default function HomePage() {
         <div className="hero__inner">
           <div className="hero__copy">
             <div className="house-line">
-              <span className="eyebrow eyebrow--stone">Park City, Utah</span>
+              <span className="eyebrow eyebrow--stone">Park City, Utah · Opening {OPENING}</span>
               <span className="mono mono--ash">
                 {HOUSE_COORDS} · <ParkCityTime /> MT
               </span>
@@ -41,8 +42,8 @@ export default function HomePage() {
               <Link href="/range" className="btn btn--primary">
                 The Postings
               </Link>
-              <Link href="/products/the-dossier" className="btn btn--ghost">
-                Begin with the Dossier
+              <Link href="/inner-circle" className="btn btn--ghost">
+                Join the Inner Circle
               </Link>
             </div>
             <YourHour />
@@ -149,14 +150,20 @@ export default function HomePage() {
       <section className="section section--circle" aria-labelledby="circle-title">
         <div className="wrap split split--end">
           <div className="stack">
-            <div className="eyebrow">The Inner Circle</div>
+            <div className="eyebrow">The Inner Circle · Opening {OPENING}</div>
             <h2 className="h2 h2--sm" id="circle-title">
               First word, <em>before the shelf.</em>
             </h2>
           </div>
           <div className="stack stack--24 measure-sm">
-            <p className="lede">New postings, numbered Extrait batches and refill reminders. Sent rarely.</p>
-            <InnerCircleForm />
+            <p className="lede">
+              The house opens in {OPENING}. The date, the first batch and the four postings, to the list before anyone
+              else. Sent rarely.
+            </p>
+            <InnerCircleForm source="home" />
+            <Link href="/account/join" className="text-link">
+              Or open an account and choose your posting
+            </Link>
           </div>
         </div>
       </section>
