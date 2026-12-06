@@ -12,8 +12,8 @@ export const PRELAUNCH = true;
 export const TBC = {
   entity: "[Company legal name TBC]",
   address: "[Registered address TBC], Park City, Utah",
-  email: "[Contact email TBC]",
-  privacyEmail: "[Privacy email TBC]",
+  email: "kyle@merowen.com",
+  privacyEmail: "kyle@merowen.com",
   updated: "4 December 2026",
 } as const;
 

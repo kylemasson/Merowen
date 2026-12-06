@@ -40,7 +40,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             </div>
             <div className="spec spec--prov">
               <dt className="spec__k">Email</dt>
-              <dd className="spec__v">{TBC.email}</dd>
+              <dd className="spec__v">
+                <a href={`mailto:${TBC.email}`}>{TBC.email}</a>
+              </dd>
             </div>
             <div className="spec spec--prov">
               <dt className="spec__k">Press and trade</dt>
