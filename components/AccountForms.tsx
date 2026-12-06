@@ -224,6 +224,10 @@ export function ContactForm({ topic, email }: { topic?: string; email?: string }
           defaultValue={v?.body}
         />
       </Field>
+      <label className="check">
+        <input type="checkbox" name="no_ai" defaultChecked={v?.no_ai === "on"} />
+        <span>Please do not use an AI tool to help draft the reply. (A person reads and approves every reply either way.)</span>
+      </label>
       <Honeypot />
       <Msg state={state} />
       <button type="submit" className="btn btn--primary btn--start" disabled={pending}>

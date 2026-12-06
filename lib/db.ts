@@ -64,6 +64,58 @@ const SCHEMA = [
     at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS attempts_key ON attempts (key, at)`,
+  // Email system (lib/email): preferences, the send log with idempotency keys, suppressions,
+  // AI-drafted replies waiting for review, and Inner Circle letters.
+  `CREATE TABLE IF NOT EXISTS email_prefs (
+    email TEXT PRIMARY KEY,
+    letters INTEGER NOT NULL DEFAULT 1,
+    paused INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS email_log (
+    key TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    category TEXT NOT NULL,
+    to_email TEXT NOT NULL,
+    status TEXT NOT NULL,
+    reason TEXT,
+    resend_id TEXT,
+    created_at TEXT NOT NULL,
+    sent_at TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS email_log_to ON email_log (to_email, sent_at)`,
+  `CREATE INDEX IF NOT EXISTS email_log_sent ON email_log (status, sent_at)`,
+  `CREATE TABLE IF NOT EXISTS suppressions (
+    email TEXT PRIMARY KEY,
+    reason TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS drafts (
+    id TEXT PRIMARY KEY,
+    message_id TEXT NOT NULL UNIQUE,
+    to_email TEXT NOT NULL,
+    name TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    preheader TEXT NOT NULL,
+    heading TEXT NOT NULL,
+    paragraphs TEXT NOT NULL,
+    status TEXT NOT NULL,
+    failures TEXT,
+    created_at TEXT NOT NULL,
+    decided_at TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS letters (
+    id TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    preheader TEXT NOT NULL,
+    heading TEXT NOT NULL,
+    paragraphs TEXT NOT NULL,
+    button_label TEXT,
+    button_href TEXT,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
 ];
 
 let ready: Promise<void> | null = null;

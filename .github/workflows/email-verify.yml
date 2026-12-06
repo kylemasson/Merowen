@@ -1,0 +1,44 @@
+name: Email verify
+
+# After a deploy (run it by hand, or on a push to main): the public pages load, forged links
+# and missing keys are refused, the daily run works as a dry run, and one proof of every email
+# lands in support@ for a person to look at.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.EMAIL_SERVICE_KEY }}
+      SITE: https://merowen.com
+    steps:
+      - name: Pages load
+        run: |
+          for p in / /contact /privacy /account/sign-in /account/join /account/reset /email/preferences; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$p"); echo "$code $p"; [ "$code" = 200 ] || exit 1
+          done
+      - name: Forged links and missing keys are refused
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SITE/api/email/unsubscribe?t=forged.123.abc"); echo "unsubscribe forged: $code"
+          [ "$code" = 400 ] || [ "$code" = 503 ] || exit 1
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SITE/api/email/ops" -H "Authorization: Bearer wrong" -d '{"task":"status"}'); echo "ops wrong key: $code"
+          [ "$code" = 401 ] || [ "$code" = 503 ] || exit 1
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SITE/api/email/resend-webhook" -d '{}'); echo "webhook unsigned: $code"
+          [ "$code" = 401 ] || [ "$code" = 503 ] || exit 1
+      - name: Daily run (dry) and proofs to support@
+        run: |
+          if [ -z "$KEY" ]; then echo "EMAIL_SERVICE_KEY secret not set in GitHub; skipping."; exit 0; fi
+          curl -fsS -X POST "$SITE/api/email/ops" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"task":"run-dry"}'; echo
+          curl -fsS -X POST "$SITE/api/email/ops" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"task":"proofs"}' | tee proofs.json; echo
+          if grep -q '"status":"failed"' proofs.json; then exit 1; fi
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm run test:email

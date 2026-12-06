@@ -1,0 +1,17 @@
+name: Email daily run
+
+# The review digest (drafted replies waiting) and any queued Inner Circle letter, within the daily cap.
+on:
+  schedule:
+    - cron: "5 15 * * *" # daily, 08:05 in Park City
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.EMAIL_SERVICE_KEY }}
+    steps:
+      - run: |
+          if [ -z "$KEY" ]; then echo "EMAIL_SERVICE_KEY secret not set in GitHub; skipping."; exit 0; fi
+          curl -fsS -X POST https://merowen.com/api/email/ops -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"task":"run"}'

@@ -1,0 +1,54 @@
+name: Email health
+
+# DNS for merowen.com mail (Google Workspace for people, Resend on send. for the site),
+# and, on a change to email code, a branded inbound test to every address.
+on:
+  schedule:
+    - cron: "40 13 * * *" # daily, 06:40 in Park City
+  push:
+    branches: [main]
+    paths: ["lib/email/**", "app/api/email/**", ".github/workflows/email-*.yml"]
+  workflow_dispatch:
+    inputs:
+      inbound:
+        description: "Send an inbound test to every address"
+        type: boolean
+        default: false
+
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check mail records
+        run: |
+          fail=0
+          check() { # name type pattern label
+            got=$(dig +short "$2" "$1" | tr -d '"' | tr '\n' ' ')
+            if echo "$got" | grep -Eqi "$3"; then echo "ok    $4"; else echo "MISS  $4  ($1 $2 -> ${got:-nothing})"; fail=1; fi
+          }
+          check merowen.com MX 'smtp\.google\.com' "MX to Google Workspace"
+          check merowen.com TXT 'v=spf1 .*include:_spf\.google\.com' "SPF for Google"
+          check google._domainkey.merowen.com TXT 'v=DKIM1' "DKIM for Google"
+          check resend._domainkey.merowen.com TXT 'p=' "DKIM for Resend"
+          check send.merowen.com MX 'amazonses|resend|feedback' "MX on send. (Resend bounces)"
+          check send.merowen.com TXT 'v=spf1' "SPF on send. (Resend)"
+          check _dmarc.merowen.com TXT 'v=DMARC1' "DMARC"
+          exit $fail
+
+  site:
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.EMAIL_SERVICE_KEY }}
+    steps:
+      - name: Email system status
+        run: |
+          if [ -z "$KEY" ]; then echo "EMAIL_SERVICE_KEY secret not set in GitHub; skipping."; exit 0; fi
+          curl -fsS -X POST https://merowen.com/api/email/ops -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"task":"status"}' | tee status.json
+          grep -q '"resend":true' status.json || { echo "Sending is off: RESEND_API_KEY is not set on the Worker."; exit 1; }
+      - name: Inbound test to every address
+        if: github.event_name == 'push' || inputs.inbound
+        run: |
+          if [ -z "$KEY" ]; then exit 0; fi
+          curl -fsS -X POST https://merowen.com/api/email/ops -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"task":"inbound"}' | tee inbound.json
+          if grep -q '"status":"failed"' inbound.json; then exit 1; fi
+          echo "Now check that hello@, support@, privacy@ and no-reply@ each received the test in Gmail."

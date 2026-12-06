@@ -3,7 +3,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { allow, getDb, newId, now, type D1 } from "@/lib/db";
-import { accountWelcome, contactReceipt, contactToSupport, innerCircleWelcome, mailReady, resetCode, sendMail } from "@/lib/mail";
+import { later, mailReady, sendEmail } from "@/lib/email/send";
+import { accountWelcome, contactNote, contactToUs, innerCircleWelcome, resetCode } from "@/lib/email/templates";
+import { aiMode, draftReply } from "@/lib/email/ai";
 import {
   createMember,
   currentMember,
@@ -63,7 +65,7 @@ export async function joinInnerCircle(_prev: FormState, fd: FormData): Promise<F
     const source = String(fd.get("source") ?? "site").slice(0, 60);
     const before = await db.prepare("SELECT left_at FROM inner_circle WHERE email = ?").bind(email).first<{ left_at: string | null }>();
     await setInnerCircle(db, email, true, postingOrNull(fd.get("posting")), source);
-    if (!before || before.left_at) await sendMail({ to: email, ...innerCircleWelcome() });
+    if (!before || before.left_at) await sendEmail({ to: email, key: `ic-welcome:${email}:${now()}`, build: innerCircleWelcome() });
   } catch (err) {
     console.error("joinInnerCircle:", err);
     return done(false, "That did not go through. Please try again.");
@@ -91,7 +93,7 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
     const id = await createMember(db, { email, name, password, posting, innerCircle });
     if (innerCircle) await setInnerCircle(db, email, true, posting, "account");
     await startSession(db, id);
-    await sendMail({ to: email, ...accountWelcome(name) });
+    await sendEmail({ to: email, key: `account-welcome:${id}`, build: accountWelcome(name) });
   } catch (err) {
     console.error("signUp:", err);
     return keep(done(false, "Your account could not be opened. Please try again."));
@@ -201,7 +203,7 @@ export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormS
   const email = normaliseEmail(fd.get("email"));
   const topic = (TOPICS as readonly string[]).includes(String(fd.get("topic"))) ? String(fd.get("topic")) : "General";
   const body = String(fd.get("body") ?? "").trim().slice(0, 4000);
-  const keep = (st: FormState): FormState => (st.ok ? st : { ...st, values: { name, email, topic, body } });
+  const keep = (st: FormState): FormState => (st.ok ? st : { ...st, values: { name, email, topic, body, no_ai: fd.get("no_ai") === "on" ? "on" : "" } });
   if (!name) return keep(done(false, "Please add your name."));
   if (!validEmail(email)) return keep(done(false, "That email address does not look right."));
   if (body.length < 10) return keep(done(false, "Please write a little more so we can help."));
@@ -210,12 +212,21 @@ export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormS
   if (!db) return keep(done(false, "The form opens shortly. Nothing was sent, so please try again later."));
   try {
     if (!(await allow(db, `msg:${await clientIp()}`, 5, 60))) return keep(done(false, BUSY));
+    const messageId = newId();
     await db
       .prepare("INSERT INTO messages (id, name, email, topic, body, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(newId(), name, email, topic, body, now())
+      .bind(messageId, name, email, topic, body, now())
       .run();
-    await sendMail(contactToSupport({ name, email, topic, body }));
-    await sendMail({ to: email, ...contactReceipt(name, topic) });
+    // The note back goes at once (at most one a day per address). The message to support@ (or privacy@)
+    // and any AI draft follow after the response, so the form answers quickly.
+    await sendEmail({ to: email, key: `note:${email}:${now().slice(0, 10)}`, build: contactNote() });
+    const useAi = aiMode() !== "off" && fd.get("no_ai") !== "on";
+    await later(
+      (async () => {
+        const drafted = useAi ? await draftReply({ messageId, name, email, topic, body }) : false;
+        await sendEmail({ to: email, key: `contact:${messageId}`, build: contactToUs({ name, email, topic, body, draftWaiting: Boolean(drafted) }) });
+      })(),
+    );
   } catch (err) {
     console.error("sendMessage:", err);
     return keep(done(false, "That did not go through. Please try again."));
@@ -249,7 +260,7 @@ export async function requestReset(_prev: FormState, fd: FormData): Promise<Form
         )
         .bind(email, await sha256(`${email}:${code}`), expires)
         .run();
-      await sendMail({ to: email, ...resetCode(code) });
+      await sendEmail({ to: email, key: `reset:${email}:${expires}`, build: resetCode(code) });
     }
   } catch (err) {
     console.error("requestReset:", err);

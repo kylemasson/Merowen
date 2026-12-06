@@ -17,13 +17,16 @@
   // creates a D1 database named "merowen" and binds it; the app creates its tables on first use.
   "d1_databases": [{ "binding": "DB", "database_name": "merowen" }],
   "vars": {
-    "MEROWEN_SITE_VERSION": "v11",
+    "MEROWEN_SITE_VERSION": "v11.1",
     "SHOPIFY_STORE_DOMAIN": "1qm0p7-qw.myshopify.com",
     "SHOPIFY_API_VERSION": "2026-07",
     "SHOPIFY_POSTINGS_COLLECTION": "postings",
     "SITE_URL": "https://merowen.com"
   }
   // Secrets (npx wrangler secret put …): SHOPIFY_STOREFRONT_ACCESS_TOKEN, ADMIN_EMAILS (comma-separated
-  // emails that may open /account/house to see sign-ups and messages), RESEND_API_KEY (outgoing mail).
+  // emails that may open /account/house to see sign-ups and messages), RESEND_API_KEY (outgoing mail),
+  // EMAIL_SIGNING_KEY (signs unsubscribe and preference links), EMAIL_SERVICE_KEY (the GitHub email checks),
+  // RESEND_WEBHOOK_SECRET (bounces and complaints), ANTHROPIC_API_KEY (AI-drafted replies, reviewed in the
+  // house view; EMAIL_AI_MODE=off turns them off), POSTAL_ADDRESS (needed before any Inner Circle letter).
   // With no SHOPIFY_STOREFRONT_ACCESS_TOKEN the site runs on demo content and a demo bag.
 }

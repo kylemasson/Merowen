@@ -90,6 +90,18 @@ export default function PrivacyPage() {
           ),
         },
         {
+          id: "ai",
+          title: "AI help with replies",
+          body: (
+            <p>
+              When you write to us through the contact form, we may use an AI model from Anthropic to draft our
+              reply. It sees only your first name, the topic and your message, never your email address. A person
+              at Merowen reads every draft and decides whether to send it; nothing is sent automatically. Tick
+              &ldquo;Please do not use an AI tool&rdquo; on the form and we will answer without it.
+            </p>
+          ),
+        },
+        {
           id: "keep",
           title: "How long we keep it",
           body: (
@@ -98,6 +110,8 @@ export default function PrivacyPage() {
               <li>Accounts: until you close yours. Closing deletes it at once.</li>
               <li>Messages: up to two years, then deleted.</li>
               <li>Password reset codes: stored only as a one-way hash, expire after 15 minutes and are deleted once used.</li>
+              <li>Email log: which emails we sent to which address and when, for 18 months, so nothing is sent twice. Bounced or blocked addresses are kept so we never write to them again.</li>
+              <li>Email preferences: every email except account emails carries a link to change them or unsubscribe in one click.</li>
               <li>Order records, from opening: as long as tax law requires, usually seven years.</li>
             </ul>
           ),

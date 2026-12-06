@@ -26,8 +26,7 @@ Members (Cloudflare-native, after the Topsight pattern):
 - Policies: `/privacy`, `/terms`, `/cookies`, `/shipping`, `/accessibility`. Unknown legal details are
   bracketed placeholders in `TBC` in `lib/site.ts`.
 
-Not yet: password-reset emails (needs an email service such as Resend; until then the sign-in page
-points to the contact form).
+Password-reset codes go by email once `RESEND_API_KEY` is set (see "The email system" below).
 
 ## Run it
 
@@ -78,18 +77,36 @@ sign-ups are not open yet rather than pretending to save.
 MX `smtp.google.com`, SPF `include:_spf.google.com`, DKIM `google._domainkey`. Add a DMARC record
 (`_dmarc` TXT) in Cloudflare DNS if it is missing.
 
-## Outgoing email (Resend)
+## The email system
 
-`lib/mail.ts` sends through Resend when the `RESEND_API_KEY` secret is set; without it nothing is sent
-and everything is still stored in D1. Addresses are in `MAIL` (`lib/site.ts`):
+One branded design powers every email, the same system as Topsight's. Code is in `lib/email/`:
 
-| Email | From | To |
+| File | What it does |
+|---|---|
+| `layout.ts` | The one layout. Brand constants (colours, fonts, emblem, mission line) at the top; renders HTML (tables, inline styles, 600 px) and a plain-text twin. Escapes everything. |
+| `templates.ts` | Every email, one builder each, in Merowen's voice. `proofs()` lists them all with sample data. |
+| `send.ts` | The only sender. Logs each email in `email_log` under a unique key, sends the same key to Resend as `Idempotency-Key`, applies `policy.ts`, sets Reply-To `support@`, adds RFC 8058 one-click unsubscribe headers to list mail. |
+| `policy.ts` | Suppressions, preferences, 60 a day cap, letters 3 days apart and 2 a week, one contact note per address per day, letters held until `POSTAL_ADDRESS` is set (CAN-SPAM). |
+| `tokens.ts` | Signed links (`EMAIL_SIGNING_KEY`) for `/email/preferences` and `/api/email/unsubscribe`. |
+| `ai.ts`, `checks.ts` | AI-drafted replies to contact messages (Claude, only with `ANTHROPIC_API_KEY`). The model gets the house facts and the visitor's message, never their address. Automatic checks drop any draft with links, numbers not in the facts, prices or promises, health topics, banned brand words, markdown or emoji. Passing drafts wait in `/account/house` for approval; nothing AI-written is sent without it. |
+| `ops.ts` | Jobs behind `POST /api/email/ops` (Bearer `EMAIL_SERVICE_KEY`): `status`, `run`, `run-dry`, `proofs`, `inbound`. |
+
+| Email | From | When |
 |---|---|---|
-| Contact form message | `no-reply@` (reply-to the sender) | `support@` |
-| Contact receipt | `support@` | the sender |
-| Inner Circle welcome (new sign-ups only) | `hello@` | the subscriber |
-| Account welcome | `no-reply@` | the member |
-| Password reset code (`/account/reset`, 6 digits, 15 min, 5 tries) | `no-reply@` | the member |
+| Reset code | `no-reply@` | on request (account email, always sent) |
+| Account welcome | `hello@` | on sign-up |
+| Inner Circle welcome | `hello@` | on joining the list |
+| Contact note to the visitor | `support@` | once per address per day; repeats nothing they typed |
+| Contact message to us | site (`no-reply@`), Reply-To the visitor | to `support@`, or `privacy@` for privacy requests |
+| Approved reply | `support@` | when the house approves a draft in `/account/house` |
+| Inner Circle letter | `hello@` | written in `/account/house`, sent by the daily run, held until a postal address is set |
+| Review digest | site | daily, when drafts wait |
+| Proofs | each real sender, to `support@` | after each deploy (verify workflow) |
+| Inbound test | `hello@`, to every address | health workflow |
+
+Checks (`.github/workflows/email-*.yml`): **health** (daily DNS for Google and Resend records and DMARC; sending status; inbound tests on a change), **verify** (pages load, forged links and wrong keys refused, dry daily run, proofs, unit tests), **daily run** (digest and letters). They need the GitHub secret `EMAIL_SERVICE_KEY`, the same value as the Worker secret. Unit tests: `npm run test:email`.
+
+Worker secrets: `RESEND_API_KEY`, `EMAIL_SIGNING_KEY`, `EMAIL_SERVICE_KEY`, `RESEND_WEBHOOK_SECRET` (bounces and complaints to `/api/email/resend-webhook`), `ANTHROPIC_API_KEY` (optional), `POSTAL_ADDRESS` (before any letter). With none of them the site still works and stores everything in D1.
 
 Resend's sending records go on the `send.merowen.com` subdomain, so they never clash with Google Workspace.
 
