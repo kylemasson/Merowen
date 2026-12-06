@@ -50,7 +50,7 @@ export async function verifyPassword(password: string, stored: string) {
   return diff === 0;
 }
 
-const sha256 = async (s: string) => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
+export const sha256 = async (s: string) => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
 
 export const normaliseEmail = (raw: unknown) => String(raw ?? "").trim().toLowerCase();
 export const validEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

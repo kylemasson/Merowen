@@ -5,6 +5,8 @@ import { useActionState, useEffect, useRef } from "react";
 import {
   changePassword,
   deleteAccount,
+  requestReset,
+  resetPassword,
   sendMessage,
   signIn,
   signUp,
@@ -76,8 +78,7 @@ export function SignInForm({ next }: { next?: string }) {
         {pending ? "Signing in" : "Sign in"}
       </button>
       <p className="form-fine">
-        Forgotten your password? <Link href="/contact?topic=Your%20account">Write to us</Link> from the address on your
-        account.
+        Forgotten your password? <Link href="/account/reset">Get a code by email</Link>.
       </p>
     </form>
   );
@@ -227,6 +228,49 @@ export function ContactForm({ topic, email }: { topic?: string; email?: string }
       <Msg state={state} />
       <button type="submit" className="btn btn--primary btn--start" disabled={pending}>
         {pending ? "Sending" : "Send"}
+      </button>
+    </form>
+  );
+}
+
+export function ResetForm() {
+  const [asked, ask, asking] = useActionState(requestReset, idle);
+  const [state, action, pending] = useActionState(resetPassword, idle);
+  const email = state.values?.email ?? asked.values?.email;
+  if (!asked.ok && !state.message) {
+    return (
+      <form key={asked.at} action={ask} className="form">
+        <Field label="Email" hint="We will send a six-digit code to the address on your account.">
+          <input className="field__input" type="email" name="email" required autoComplete="email" defaultValue={email} />
+        </Field>
+        <Msg state={asked} />
+        <button type="submit" className="btn btn--primary btn--block" disabled={asking}>
+          {asking ? "Sending" : "Send me a code"}
+        </button>
+      </form>
+    );
+  }
+  return (
+    <form key={state.at} action={action} className="form">
+      <Msg state={state.message ? state : asked} />
+      <input type="hidden" name="email" value={email ?? ""} />
+      <Field label="Code from the email">
+        <input
+          className="field__input field__input--code"
+          type="text"
+          name="code"
+          required
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9 ]{6,7}"
+          maxLength={7}
+        />
+      </Field>
+      <Field label="New password" hint="At least 10 characters.">
+        <input className="field__input" type="password" name="password" required minLength={10} autoComplete="new-password" />
+      </Field>
+      <button type="submit" className="btn btn--primary btn--block" disabled={pending}>
+        {pending ? "Saving" : "Set new password"}
       </button>
     </form>
   );

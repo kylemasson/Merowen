@@ -78,6 +78,21 @@ sign-ups are not open yet rather than pretending to save.
 MX `smtp.google.com`, SPF `include:_spf.google.com`, DKIM `google._domainkey`. Add a DMARC record
 (`_dmarc` TXT) in Cloudflare DNS if it is missing.
 
+## Outgoing email (Resend)
+
+`lib/mail.ts` sends through Resend when the `RESEND_API_KEY` secret is set; without it nothing is sent
+and everything is still stored in D1. Addresses are in `MAIL` (`lib/site.ts`):
+
+| Email | From | To |
+|---|---|---|
+| Contact form message | `no-reply@` (reply-to the sender) | `support@` |
+| Contact receipt | `support@` | the sender |
+| Inner Circle welcome (new sign-ups only) | `hello@` | the subscriber |
+| Account welcome | `no-reply@` | the member |
+| Password reset code (`/account/reset`, 6 digits, 15 min, 5 tries) | `no-reply@` | the member |
+
+Resend's sending records go on the `send.merowen.com` subdomain, so they never clash with Google Workspace.
+
 ## Deploy
 
 The Worker is named `merowen` (`wrangler.jsonc`). Deploy by hand with `npm run deploy`, or connect

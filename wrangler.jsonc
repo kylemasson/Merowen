@@ -24,6 +24,6 @@
     "SITE_URL": "https://merowen.com"
   }
   // Secrets (npx wrangler secret put …): SHOPIFY_STOREFRONT_ACCESS_TOKEN, ADMIN_EMAILS (comma-separated
-  // emails that may open /account/house to see sign-ups and messages).
+  // emails that may open /account/house to see sign-ups and messages), RESEND_API_KEY (outgoing mail).
   // With no SHOPIFY_STOREFRONT_ACCESS_TOKEN the site runs on demo content and a demo bag.
 }

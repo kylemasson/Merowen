@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { TBC } from "@/lib/site";
+import { MAIL, TBC } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy notice",
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           body: (
             <p>
               Merowen is a fragrance and grooming house composed in Park City, Utah. The controller of your personal
-              information is {TBC.entity}, {TBC.address}. Write to us at {TBC.privacyEmail} or through the{" "}
+              information is {TBC.entity}, {TBC.address}. Write to us at <a href={`mailto:${MAIL.privacy}`}>{MAIL.privacy}</a> or through the{" "}
               <Link href="/contact?topic=Privacy%20request">contact form</Link>.
             </p>
           ),
@@ -83,9 +83,9 @@ export default function PrivacyPage() {
           body: (
             <p>
               The site and its database run on Cloudflare (Workers and D1). From opening, orders are processed by
-              Shopify. Both act as our service providers under contract and may process data in the United States
-              and other countries with appropriate safeguards. Email we send will go through a sending service that
-              we will name here before the first email goes out.
+              Shopify. Our mailboxes are on Google Workspace, and the emails the site sends (sign-in codes,
+              confirmations and Inner Circle letters) go through Resend. Each acts as our service provider under
+              contract and may process data in the United States and other countries with appropriate safeguards.
             </p>
           ),
         },
@@ -97,6 +97,7 @@ export default function PrivacyPage() {
               <li>Inner Circle: until you leave the list, or two years after the house opens if we have not written.</li>
               <li>Accounts: until you close yours. Closing deletes it at once.</li>
               <li>Messages: up to two years, then deleted.</li>
+              <li>Password reset codes: stored only as a one-way hash, expire after 15 minutes and are deleted once used.</li>
               <li>Order records, from opening: as long as tax law requires, usually seven years.</li>
             </ul>
           ),

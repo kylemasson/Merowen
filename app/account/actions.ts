@@ -3,12 +3,14 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { allow, getDb, newId, now, type D1 } from "@/lib/db";
+import { accountWelcome, contactReceipt, contactToSupport, innerCircleWelcome, mailReady, resetCode, sendMail } from "@/lib/mail";
 import {
   createMember,
   currentMember,
   endSession,
   hashPassword,
   normaliseEmail,
+  sha256,
   startSession,
   validEmail,
   verifyPassword,
@@ -59,7 +61,9 @@ export async function joinInnerCircle(_prev: FormState, fd: FormData): Promise<F
   try {
     if (!(await allow(db, `list:${await clientIp()}`, 20, 60))) return done(false, BUSY);
     const source = String(fd.get("source") ?? "site").slice(0, 60);
+    const before = await db.prepare("SELECT left_at FROM inner_circle WHERE email = ?").bind(email).first<{ left_at: string | null }>();
     await setInnerCircle(db, email, true, postingOrNull(fd.get("posting")), source);
+    if (!before || before.left_at) await sendMail({ to: email, ...innerCircleWelcome() });
   } catch (err) {
     console.error("joinInnerCircle:", err);
     return done(false, "That did not go through. Please try again.");
@@ -87,6 +91,7 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
     const id = await createMember(db, { email, name, password, posting, innerCircle });
     if (innerCircle) await setInnerCircle(db, email, true, posting, "account");
     await startSession(db, id);
+    await sendMail({ to: email, ...accountWelcome(name) });
   } catch (err) {
     console.error("signUp:", err);
     return keep(done(false, "Your account could not be opened. Please try again."));
@@ -209,9 +214,82 @@ export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormS
       .prepare("INSERT INTO messages (id, name, email, topic, body, created_at) VALUES (?, ?, ?, ?, ?, ?)")
       .bind(newId(), name, email, topic, body, now())
       .run();
+    await sendMail(contactToSupport({ name, email, topic, body }));
+    await sendMail({ to: email, ...contactReceipt(name, topic) });
   } catch (err) {
     console.error("sendMessage:", err);
     return keep(done(false, "That did not go through. Please try again."));
   }
   return done(true, "Thank you. We have your message and will reply from Park City.");
+}
+
+const CODE_MINUTES = 15;
+
+/** Step 1 of a password reset: email a six-digit code. Always answers the same way, so it never reveals who has an account. */
+export async function requestReset(_prev: FormState, fd: FormData): Promise<FormState> {
+  const email = normaliseEmail(fd.get("email"));
+  const keep = (st: FormState): FormState => ({ ...st, values: { email } });
+  if (!validEmail(email)) return keep(done(false, "That email address does not look right."));
+  const db = await getDb();
+  if (!db || !mailReady()) {
+    return keep(done(false, "Password reset by email opens shortly. Until then, write to us from the contact page."));
+  }
+  try {
+    if (!(await allow(db, `reset:${email}`, 3, 30)) || !(await allow(db, `reset-ip:${await clientIp()}`, 10, 30))) {
+      return keep(done(false, BUSY));
+    }
+    const member = await db.prepare("SELECT 1 AS x FROM members WHERE email = ?").bind(email).first();
+    if (member) {
+      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
+      const expires = new Date(Date.now() + CODE_MINUTES * 60_000).toISOString();
+      await db
+        .prepare(
+          `INSERT INTO reset_codes (email, code_hash, expires_at, tries) VALUES (?, ?, ?, 0)
+           ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, tries = 0`,
+        )
+        .bind(email, await sha256(`${email}:${code}`), expires)
+        .run();
+      await sendMail({ to: email, ...resetCode(code) });
+    }
+  } catch (err) {
+    console.error("requestReset:", err);
+    return keep(done(false, "That did not go through. Please try again."));
+  }
+  return keep(done(true, "If that email has an account, a six-digit code is on its way. It works for 15 minutes."));
+}
+
+/** Step 2: check the code and set the new password, then sign in. */
+export async function resetPassword(_prev: FormState, fd: FormData): Promise<FormState> {
+  const email = normaliseEmail(fd.get("email"));
+  const code = String(fd.get("code") ?? "").replace(/\D/g, "");
+  const password = String(fd.get("password") ?? "");
+  const keep = (st: FormState): FormState => ({ ...st, values: { email } });
+  if (code.length !== 6) return keep(done(false, "Enter the six-digit code from the email."));
+  if (password.length < MIN_PASSWORD) return keep(done(false, `Use at least ${MIN_PASSWORD} characters for your new password.`));
+  const db = await getDb();
+  if (!db) return keep(done(false, CLOSED));
+  const wrong = "That code is not right or has expired. Ask for a new one.";
+  try {
+    const row = await db
+      .prepare("SELECT code_hash, expires_at, tries FROM reset_codes WHERE email = ?")
+      .bind(email)
+      .first<{ code_hash: string; expires_at: string; tries: number }>();
+    if (!row || row.expires_at < now() || row.tries >= 5) return keep(done(false, wrong));
+    if (row.code_hash !== (await sha256(`${email}:${code}`))) {
+      await db.prepare("UPDATE reset_codes SET tries = tries + 1 WHERE email = ?").bind(email).run();
+      return keep(done(false, wrong));
+    }
+    const member = await db.prepare("SELECT id FROM members WHERE email = ?").bind(email).first<{ id: string }>();
+    if (!member) return keep(done(false, wrong));
+    await db.batch([
+      db.prepare("UPDATE members SET password_hash = ?, updated_at = ? WHERE id = ?").bind(await hashPassword(password), now(), member.id),
+      db.prepare("DELETE FROM sessions WHERE member_id = ?").bind(member.id),
+      db.prepare("DELETE FROM reset_codes WHERE email = ?").bind(email),
+    ]);
+    await startSession(db, member.id);
+  } catch (err) {
+    console.error("resetPassword:", err);
+    return keep(done(false, "That did not go through. Please try again."));
+  }
+  redirect("/account");
 }

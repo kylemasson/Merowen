@@ -12,9 +12,15 @@ export const PRELAUNCH = true;
 export const TBC = {
   entity: "[Company legal name TBC]",
   address: "[Registered address TBC], Park City, Utah",
-  email: "kyle@merowen.com",
-  privacyEmail: "kyle@merowen.com",
   updated: "4 December 2026",
+} as const;
+
+/** The house's addresses on merowen.com (Google Workspace). kyle@ is the one real mailbox; the rest are groups. */
+export const MAIL = {
+  hello: "hello@merowen.com", // general contact, Inner Circle letters
+  support: "support@merowen.com", // customer help; the contact form is delivered here
+  privacy: "privacy@merowen.com", // privacy and data requests
+  noReply: "no-reply@merowen.com", // sign-in codes and other automated mail
 } as const;
 
 export const CONTACT_TOPICS = [
