@@ -21,7 +21,7 @@ const when = (iso: string) =>
 /** Only for emails in ADMIN_EMAILS: counts, the latest sign-ups and messages, and CSV exports. */
 export default async function HousePage() {
   const member = await currentMember();
-  if (!isHouse(member)) notFound();
+  if (!(await isHouse(member))) notFound();
   const db = (await getDb())!;
   const [counts, byPosting, list, messages] = await Promise.all([
     db

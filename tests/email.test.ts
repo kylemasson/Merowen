@@ -5,6 +5,7 @@ import { renderEmail, firstName, esc } from "../lib/email/layout.ts";
 import { signEmailToken, verifyEmailToken, sameSecret } from "../lib/email/tokens.ts";
 import { decide, realPostalAddress, contentKey, LIMITS, type Facts } from "../lib/email/policy.ts";
 import { checkDraft } from "../lib/email/checks.ts";
+import { handleOutbox, draftItem, sentItem, letterItem, type OutboxDeps, type DecideResult } from "../lib/email/outbox.ts";
 
 const base = {
   preheader: "Preview",
@@ -122,4 +123,69 @@ test("AI checks drop drafts that break the rules", () => {
   assert.match(String(fails(bad({ heading: "One" }))), /heading/);
   assert.match(String(fails(bad({ paragraphs: ["Too short."] }))), /words/);
   assert.match(String(fails(checkDraft({ ...good, subject: "Dear Jordan" }, FACTS, "Avery"))), /wrong name/);
+});
+
+// Rome outbox v1 (lib/email/outbox.ts)
+function outboxDeps(over: Partial<OutboxDeps> = {}) {
+  const calls: string[] = [];
+  const deps: OutboxDeps = {
+    key: "rome-key",
+    same: sameSecret,
+    list: async () => [draftItem({ id: "d1", to_email: "avery@example.com", subject: "Re: your order", paragraphs: JSON.stringify(["Hi", "More"]), created_at: "2026-12-06T00:00:00Z" }, "https://merowen.com/account/house#drafts")],
+    approve: async (id): Promise<DecideResult> => (calls.push(`approve:${id}`), id === "gone" ? { ok: false, code: "not-pending", reason: "That draft is not waiting any more." } : { ok: true }),
+    reject: async (id): Promise<DecideResult> => (calls.push(`reject:${id}`), { ok: true }),
+    ...over,
+  };
+  return { deps, calls };
+}
+const req = (method: string, key: string | null, body?: unknown) =>
+  new Request("https://merowen.com/api/rome/outbox", {
+    method,
+    headers: { ...(key ? { authorization: `Bearer ${key}` } : {}), "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+test("rome outbox: off without a key, refuses a wrong key", async () => {
+  const { deps, calls } = outboxDeps({ key: "" });
+  assert.equal((await handleOutbox(req("GET", "anything"), deps)).status, 404);
+  const ok = outboxDeps();
+  assert.equal((await handleOutbox(req("GET", null), ok.deps)).status, 401);
+  assert.equal((await handleOutbox(req("GET", "wrong"), ok.deps)).status, 401);
+  assert.equal((await handleOutbox(req("POST", "wrong", { action: "approve", id: "d1" }), ok.deps)).status, 401);
+  assert.deepEqual([...calls, ...ok.calls], []);
+});
+
+test("rome outbox: GET lists items and offers approve and reject", async () => {
+  const { deps } = outboxDeps();
+  const res = await handleOutbox(req("GET", "rome-key"), deps);
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { items: { id: string; kind: string; preview: string; by_ai: boolean; review_url: string }[]; actions: string[] };
+  assert.deepEqual(body.actions, ["approve", "reject"]);
+  assert.equal(body.items[0].kind, "draft");
+  assert.equal(body.items[0].preview, "Hi More");
+  assert.equal(body.items[0].by_ai, true);
+  assert.ok(body.items[0].review_url.startsWith("https://"));
+});
+
+test("rome outbox: POST approve and reject go to the shared decision path", async () => {
+  const { deps, calls } = outboxDeps();
+  assert.equal((await handleOutbox(req("POST", "rome-key", { action: "approve", id: "d1" }), deps)).status, 200);
+  assert.equal((await handleOutbox(req("POST", "rome-key", { action: "reject", id: "d2" }), deps)).status, 200);
+  assert.equal((await handleOutbox(req("POST", "rome-key", { action: "approve", id: "gone" }), deps)).status, 409);
+  assert.equal((await handleOutbox(req("POST", "rome-key", { action: "send", id: "d1" }), deps)).status, 400);
+  assert.equal((await handleOutbox(req("POST", "rome-key", { action: "approve" }), deps)).status, 400);
+  assert.equal((await handleOutbox(req("PUT", "rome-key"), deps)).status, 405);
+  assert.deepEqual(calls, ["approve:d1", "reject:d2", "approve:gone"]);
+});
+
+test("rome outbox: item shapes", () => {
+  const long = "x ".repeat(400);
+  assert.ok((draftItem({ id: "a", to_email: "a@b.co", subject: "S", paragraphs: JSON.stringify([long]), created_at: "t" }, "https://r").preview ?? "").length <= 300);
+  assert.equal(draftItem({ id: "a", to_email: "a@b.co", subject: "S", paragraphs: "not json", created_at: "t" }, "https://r").preview, null);
+  assert.equal(letterItem({ id: "L", subject: "Winter", paragraphs: "[]", created_at: "t" }, "https://r").id, "letter:L");
+  const s = sentItem({ key: "letter:L:a@b.co", kind: "letter:L", to_email: "a@b.co", sent_at: "t2", created_at: "t1" });
+  assert.equal(s.kind, "sent");
+  assert.equal(s.subject, "Inner Circle letter");
+  assert.equal(s.at, "t2");
+  assert.equal(sentItem({ key: "answer:1", kind: "answer", to_email: "a@b.co", sent_at: null, created_at: "t1" }).by_ai, true);
 });

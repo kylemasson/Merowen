@@ -3,11 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getDb, newId, now } from "@/lib/db";
 import { currentMember, isHouse } from "@/lib/members";
-import { sendEmail } from "@/lib/email/send";
-import { answer } from "@/lib/email/templates";
+import { approveDraftRecord, rejectDraftRecord } from "@/lib/email/review";
 
 async function house() {
-  if (!isHouse(await currentMember())) throw new Error("Not allowed");
+  if (!(await isHouse(await currentMember()))) throw new Error("Not allowed");
   const db = await getDb();
   if (!db) throw new Error("No database");
   return db;
@@ -23,29 +22,17 @@ const paras = (raw: FormDataEntryValue | null) =>
 /** Send a drafted reply, as edited by the house. Nothing the AI wrote goes out without this. */
 export async function approveDraft(fd: FormData) {
   const db = await house();
-  const id = String(fd.get("id") ?? "");
-  const d = await db.prepare("SELECT * FROM drafts WHERE id = ? AND status = 'pending'").bind(id).first<{ id: string; to_email: string; name: string }>();
-  if (!d) return;
-  const subject = String(fd.get("subject") ?? "").trim().slice(0, 120);
-  const heading = String(fd.get("heading") ?? "").trim().slice(0, 80);
+  const subject = String(fd.get("subject") ?? "");
+  const heading = String(fd.get("heading") ?? "");
   const paragraphs = paras(fd.get("paragraphs"));
-  if (!subject || !heading || !paragraphs.length) return;
-  const res = await sendEmail({
-    to: d.to_email,
-    key: `answer:${d.id}`,
-    db,
-    build: answer({ name: d.name, subject, preheader: paragraphs[0].slice(0, 100), heading, paragraphs }),
-  });
-  await db
-    .prepare("UPDATE drafts SET status = ?, subject = ?, heading = ?, paragraphs = ?, failures = ?, decided_at = ? WHERE id = ?")
-    .bind(res.status === "sent" || res.status === "duplicate" ? "approved" : "pending", subject, heading, JSON.stringify(paragraphs), res.status === "sent" || res.status === "duplicate" ? null : `send ${res.status}: ${res.reason ?? ""}`, now(), id)
-    .run();
+  if (!subject.trim() || !heading.trim() || !paragraphs.length) return;
+  await approveDraftRecord(db, String(fd.get("id") ?? ""), { subject, heading, paragraphs });
   revalidatePath("/account/house");
 }
 
 export async function rejectDraft(fd: FormData) {
   const db = await house();
-  await db.prepare("UPDATE drafts SET status = 'rejected', decided_at = ? WHERE id = ? AND status = 'pending'").bind(now(), String(fd.get("id") ?? "")).run();
+  await rejectDraftRecord(db, String(fd.get("id") ?? ""));
   revalidatePath("/account/house");
 }
 

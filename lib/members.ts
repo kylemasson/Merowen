@@ -105,13 +105,28 @@ export async function createMember(
   return id;
 }
 
-/** The house view: members whose email is listed in the ADMIN_EMAILS secret (comma separated). */
-export const isHouse = (m: Member | null) =>
-  Boolean(
-    m &&
-      (process.env.ADMIN_EMAILS ?? "")
-        .split(",")
-        .map((e) => e.trim().toLowerCase())
-        .filter(Boolean)
-        .includes(m.email),
-  );
+/**
+ * The house view: members whose email is listed in the ADMIN_EMAILS secret (comma separated) AND
+ * who have proved they read that inbox (a password reset code, see resetPassword). Sign-up does not
+ * check the address, so the email alone is not enough.
+ */
+export const isAdminEmail = (email: string) =>
+  (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email);
+
+export async function isHouse(m: Member | null): Promise<boolean> {
+  if (!m || !isAdminEmail(m.email)) return false;
+  const db = await getDb();
+  if (!db) return false;
+  return Boolean(await db.prepare("SELECT 1 AS x FROM verified_emails WHERE email = ?").bind(m.email).first());
+}
+
+export async function markVerified(db: D1, email: string) {
+  await db
+    .prepare("INSERT INTO verified_emails (email, verified_at) VALUES (?, ?) ON CONFLICT(email) DO NOTHING")
+    .bind(email, now())
+    .run();
+}
