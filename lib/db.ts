@@ -116,6 +116,12 @@ const SCHEMA = [
     status TEXT NOT NULL,
     created_at TEXT NOT NULL
   )`,
+  // Addresses whose owner has proved they read that inbox (a password reset code). The house view
+  // needs one, so nobody can open it by signing up with an admin's address before the admin does.
+  `CREATE TABLE IF NOT EXISTS verified_emails (
+    email TEXT PRIMARY KEY,
+    verified_at TEXT NOT NULL
+  )`,
 ];
 
 let ready: Promise<void> | null = null;

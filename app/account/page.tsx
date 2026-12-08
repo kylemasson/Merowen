@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DeleteForm, PasswordForm, ProfileForm } from "@/components/AccountForms";
-import { currentMember, isHouse } from "@/lib/members";
+import { currentMember, isAdminEmail, isHouse } from "@/lib/members";
 import { POSTING_CHOICES, postingLabel } from "@/lib/postings-choice";
 import { OPENING } from "@/lib/site";
 import { signOut } from "./actions";
@@ -93,10 +93,17 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <a href="/account/data" className="btn btn--ghost btn--start" download>
               Download my data
             </a>
-            {isHouse(member) && (
+            {(await isHouse(member)) ? (
               <Link href="/account/house" className="text-link">
                 The house view: sign-ups and messages
               </Link>
+            ) : (
+              isAdminEmail(member.email) && (
+                <p className="small">
+                  To open the house view, confirm this address once: sign out, choose{" "}
+                  <Link href="/account/reset">Forgot password</Link> and enter the code we email you.
+                </p>
+              )
             )}
           </section>
           <section className="panel-box" aria-labelledby="close-t">

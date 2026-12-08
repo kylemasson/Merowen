@@ -189,6 +189,7 @@ export async function deleteAccount(_prev: FormState, fd: FormData): Promise<For
       db.prepare("DELETE FROM sessions WHERE member_id = ?").bind(member.id),
       db.prepare("DELETE FROM inner_circle WHERE email = ?").bind(member.email),
       db.prepare("DELETE FROM members WHERE id = ?").bind(member.id),
+      db.prepare("DELETE FROM verified_emails WHERE email = ?").bind(member.email),
     ]);
     await endSession();
   } catch (err) {
@@ -296,6 +297,8 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
       db.prepare("UPDATE members SET password_hash = ?, updated_at = ? WHERE id = ?").bind(await hashPassword(password), now(), member.id),
       db.prepare("DELETE FROM sessions WHERE member_id = ?").bind(member.id),
       db.prepare("DELETE FROM reset_codes WHERE email = ?").bind(email),
+      // The code came to this inbox, so its owner reads it.
+      db.prepare("INSERT INTO verified_emails (email, verified_at) VALUES (?, ?) ON CONFLICT(email) DO NOTHING").bind(email, now()),
     ]);
     await startSession(db, member.id);
   } catch (err) {
