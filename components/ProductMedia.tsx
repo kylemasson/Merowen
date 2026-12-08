@@ -23,7 +23,7 @@ export function ProductMedia({ name, images, film, ratio }: Props) {
         ) : main ? (
           <img src={main} alt={name} decoding="async" fetchPriority="high" />
         ) : (
-          <div className="frame__empty">image to come</div>
+          <div className="frame__empty">Photograph to come</div>
         )}
         {canFilm && (
           <button
