@@ -125,6 +125,19 @@ test("AI checks drop drafts that break the rules", () => {
   assert.match(String(fails(checkDraft({ ...good, subject: "Dear Jordan" }, FACTS, "Avery"))), /wrong name/);
 });
 
+test("voice: other houses, suppliers, claims and the first person are dropped", () => {
+  const bad = (first: string) => checkDraft({ ...good, paragraphs: [first + " " + good.paragraphs[0], good.paragraphs[1]] }, FACTS, "Avery");
+  const fails = (r: ReturnType<typeof checkDraft>) => (r.ok ? "" : r.failures.join(" | "));
+  assert.match(fails(bad("It sits close to Creed in style.")), /another house/);
+  assert.match(fails(bad("Our juice is filled by Marcy.")), /supplier/);
+  assert.match(fails(bad("It is vegan and handmade.")), /banned word: (vegan|handmade)/);
+  assert.match(fails(bad("A clean, fresh opening.")), /banned word: clean/);
+  assert.match(fails(bad("I think you will like it.")), /first person/);
+  assert.match(fails(bad("Nothing is on sale yet, and we have no samples.")), /offer/);
+  // whole words only: these are fine
+  assert.deepEqual(bad("The cleanest hour of the day is early, iconically quiet."), { ok: true });
+});
+
 // Rome outbox v1 (lib/email/outbox.ts)
 function outboxDeps(over: Partial<OutboxDeps> = {}) {
   const calls: string[] = [];

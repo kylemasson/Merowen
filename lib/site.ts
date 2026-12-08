@@ -1,4 +1,4 @@
-export const SITE_VERSION = "v11.1";
+export const SITE_VERSION = "v11.2";
 export const siteUrl = () => process.env.SITE_URL?.trim() || "https://merowen.com";
 
 /** The house opens in 2028. Until then nothing is sold: products show "Join the list" and the bag is hidden. */

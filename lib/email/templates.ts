@@ -1,15 +1,17 @@
 /**
  * Every email Merowen sends, one builder each. Builders return words and structure only; the layout
  * (lib/email/layout.ts) draws them and the pipeline (lib/email/send.ts) decides whether and when they go.
- * Voice: short, concrete, unisex. Never "luxury", "exclusive", "indulge", "clean", "non-toxic".
+ * Voice: docs/brand-voice.md (the guide) and lib/email/voice.ts (sign-offs, hand-off lines, the AI prompt).
+ * Short, concrete, unisex; place, hour and material before feeling; "we", never "I".
  */
 import { firstName, type EmailData } from "./layout";
 import { MAIL, OPENING, siteUrl } from "../site";
 import type { Category } from "./policy";
+import { SIGNOFFS } from "./voice";
 
 export const SENDERS = {
   hello: `Merowen <${MAIL.hello}>`,
-  support: `Merowen Support <${MAIL.support}>`,
+  support: `Merowen Client Care <${MAIL.support}>`,
   privacy: `Merowen Privacy <${MAIL.privacy}>`,
   noReply: `Merowen <${MAIL.noReply}>`,
   site: `Merowen site <${MAIL.noReply}>`,
@@ -43,14 +45,14 @@ export function resetCode(code: string) {
     from: SENDERS.noReply,
     subject: `${code} is your Merowen code`,
     data: {
-      preheader: "It works once, for 15 minutes.",
-      eyebrow: "Sign-in code",
+      preheader: "One use, for the next 15 minutes.",
+      eyebrow: "Account · Sign-in code",
       heading: "Your code",
       greeting: null,
       code,
       paragraphs: [
-        "Enter this code to choose a new password. It works once, for 15 minutes.",
-        "If you did not ask for it, ignore this email. Your password has not changed.",
+        "Enter it at merowen.com to choose a new password. It works once, for 15 minutes.",
+        "Not you? Ignore this email. Your password has not changed.",
       ],
       button: { label: "Enter the code", href: `${siteUrl()}/account/reset?step=code` },
       footer: footer(ctx, "You asked for a code at merowen.com. Account emails cannot be switched off.", false),
@@ -65,17 +67,17 @@ export function accountWelcome(name: string) {
     from: SENDERS.hello,
     subject: "Your Merowen account is open",
     data: {
-      preheader: `Your place is held until the house opens in ${OPENING}.`,
-      eyebrow: "Members",
+      preheader: `Held for you until the house opens in ${OPENING}.`,
+      eyebrow: "Account · Members",
       heading: "Your place",
       headingAccent: "is held.",
       greeting: firstName(name),
       paragraphs: [
-        `Your account keeps your posting and your details until the house opens in ${OPENING}. At opening, check out with this same email.`,
-        "You can download or delete your details from your account at any time.",
+        `Your account holds your posting and your details until the house opens in ${OPENING}. When it does, use this same email at checkout.`,
+        "Change, download or delete your details from your account whenever you like. Nothing else is asked of you until then.",
       ],
       button: { label: "Your account", href: `${siteUrl()}/account` },
-      signoff: "Merowen, Park City",
+      signoff: SIGNOFFS.hello,
       footer: { ...footer(ctx, "You opened an account at merowen.com.", false), preferencesUrl: ctx.preferencesUrl },
     },
   });
@@ -90,17 +92,18 @@ export function innerCircleWelcome() {
     from: SENDERS.hello,
     subject: "You are in the Inner Circle",
     data: {
-      preheader: "First word, before the shelf.",
+      preheader: `The house opens in ${OPENING}. You hear the date first.`,
       eyebrow: "The Inner Circle",
       heading: "First word,",
       headingAccent: "before the shelf.",
       greeting: null,
       paragraphs: [
         `Merowen opens in ${OPENING}. You will hear the date, and see the first batch, before anyone else.`,
-        "Four postings, two mountains and two streets. One place, one hour, one material each. We write rarely.",
+        "Four postings: two mountains above Park City, two streets in London. Each is one place, one hour and one material.",
+        "We write rarely, and only when there is something to show you.",
       ],
       button: { label: "Find your hour", href: `${siteUrl()}/range` },
-      signoff: "Merowen, Park City",
+      signoff: SIGNOFFS.hello,
       footer: footer(ctx, "You joined the Inner Circle at merowen.com.", true),
     },
   });
@@ -120,7 +123,7 @@ export function letter(l: { id: string; subject: string; preheader: string; head
       greeting: null,
       paragraphs: l.paragraphs,
       button: l.button,
-      signoff: "Merowen, Park City",
+      signoff: SIGNOFFS.hello,
       footer: footer(ctx, "You are on the Inner Circle list at merowen.com.", true),
     },
   });
@@ -136,15 +139,16 @@ export function contactNote() {
     from: SENDERS.support,
     subject: "We have your message",
     data: {
-      preheader: "A person in Park City will reply, usually within two working days.",
+      preheader: "A person in Park City reads every message.",
       eyebrow: "Contact",
       heading: "We have",
       headingAccent: "your message.",
       greeting: "",
       paragraphs: [
-        "Thank you for writing. A person in Park City reads every message and will reply, usually within two working days.",
-        "Reply to this email to add anything.",
+        "Thank you for writing. A person in Park City reads every message and replies, usually within two working days.",
+        "To add anything, reply to this email. It joins the same conversation.",
       ],
+      signoff: SIGNOFFS.support,
       footer: footer(ctx, "Someone used this address on the contact form at merowen.com. If it was not you, ignore this email.", false),
     },
   });
@@ -186,12 +190,12 @@ export function answer(a: { name: string; subject: string; preheader: string; he
     subject: a.subject,
     data: {
       preheader: a.preheader,
-      eyebrow: "From Merowen",
+      eyebrow: "Client Care",
       heading: a.heading,
       greeting: firstName(a.name),
       paragraphs: a.paragraphs,
-      afterword: ["Reply to this email if there is anything else."],
-      signoff: "Merowen, Park City",
+      afterword: ["Reply to this email with anything else."],
+      signoff: SIGNOFFS.support,
       footer: footer(ctx, "You wrote to us through merowen.com.", false),
     },
   });
@@ -213,7 +217,10 @@ export function reviewDigest(items: { name: string; topic: string; heading: stri
       greeting: null,
       paragraphs: items.slice(0, 20).map((i) => `${i.name} · ${i.topic} · "${i.heading}"`),
       button: { label: "Open the house view", href: `${siteUrl()}/account/house#drafts` },
-      afterword: ["Nothing is sent until you approve it. A rejected draft sends nothing; answer from Gmail instead."],
+      afterword: [
+        "Nothing is sent until you approve it. A rejected draft sends nothing; answer from Gmail instead.",
+        "Read each one against the voice guide (docs/brand-voice.md): facts only, no prices or promises, \"we\" not \"I\".",
+      ],
       footer: footer(ctx, "The daily digest of drafted replies.", false),
     },
   });
@@ -248,17 +255,17 @@ export function proofs(): ((ctx: Ctx) => Built)[] {
     answer({
       name: "Avery",
       subject: "Your question about Guardsman",
-      preheader: "A morning posting, from the mountain.",
+      preheader: "06:00, from Guardsman Pass.",
       heading: "A cold morning",
       paragraphs: [
-        "Guardsman is the morning posting: 06:00 in Park City, fir and juniper from the Wasatch. It was made for exactly that hour.",
-        `Both sizes are planned for the first batch. The Inner Circle hears the date first, ahead of opening in ${OPENING}.`,
+        "Guardsman is the one for a cold morning. It is the 06:00 posting, from Guardsman Pass above Park City: juniper berry and Chios mastic first, then Wasatch fir and cedar underneath.",
+        `Both the 50 ml and the 100 ml are planned for the first batch. The house opens in ${OPENING}, and the Inner Circle hears the date first.`,
       ],
     }),
     letter({
       id: "sample",
       subject: "A note from Park City",
-      preheader: "The first moulds are ordered.",
+      preheader: "A sample, so the layout can be checked.",
       heading: "The first moulds",
       paragraphs: ["A sample letter, so the layout can be checked. Real letters are written in the house view and held until a postal address is set."],
       button: { label: "Find your hour", href: `${siteUrl()}/range` },
