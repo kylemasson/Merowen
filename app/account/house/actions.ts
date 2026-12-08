@@ -6,7 +6,7 @@ import { currentMember, isHouse } from "@/lib/members";
 import { approveDraftRecord, rejectDraftRecord } from "@/lib/email/review";
 
 async function house() {
-  if (!isHouse(await currentMember())) throw new Error("Not allowed");
+  if (!(await isHouse(await currentMember()))) throw new Error("Not allowed");
   const db = await getDb();
   if (!db) throw new Error("No database");
   return db;

@@ -15,7 +15,7 @@ const cell = (v: unknown) => {
 
 export async function GET(req: Request) {
   const member = await currentMember();
-  if (!isHouse(member)) return new Response("Not found", { status: 404 });
+  if (!(await isHouse(member))) return new Response("Not found", { status: 404 });
   const list = new URL(req.url).searchParams.get("list") ?? "";
   const sql = QUERIES[list];
   const db = await getDb();
